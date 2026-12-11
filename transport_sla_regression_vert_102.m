@@ -53,6 +53,8 @@ dM3(9) = 0.5*(dM2(10)+dM2(11)); %P3-P4
 load('adt96_tp.mat','adt96_tp_vxxc');
 load('adt96_j1.mat','adt96_j1_vxxc');
 load('adt96_j2.mat','adt96_j2_vxxc');
+load('adt96_j3.mat','adt96_j3_vxxc');
+load('adt96_s6.mat','adt96_s6_vxxc');
 
 % convert int16 to double
 for k = 1:length(adt96_tp_vxxc)
@@ -67,10 +69,20 @@ for k = 1:length(adt96_j2_vxxc)
     adt96_j2_vxxc(k).track = double(adt96_j2_vxxc(k).track);
     adt96_j2_vxxc(k).cycle = double(adt96_j2_vxxc(k).cycle);
 end
-    
+for k = 1:length(adt96_j3_vxxc)
+    adt96_j3_vxxc(k).track = double(adt96_j3_vxxc(k).track);
+    adt96_j3_vxxc(k).cycle = double(adt96_j3_vxxc(k).cycle);
+end
+for k = 1:length(adt96_s6_vxxc)
+    adt96_s6_vxxc(k).track = double(adt96_s6_vxxc(k).track);
+    adt96_s6_vxxc(k).cycle = double(adt96_s6_vxxc(k).cycle);
+end
+
 cycle_tp = cell2col({adt96_tp_vxxc.cycle});
 cycle_j1 = 1000 + cell2col({adt96_j1_vxxc.cycle});
 cycle_j2 = 2000 + cell2col({adt96_j2_vxxc.cycle});
+cycle_j3 = 3000 + cell2col({adt96_j3_vxxc.cycle});
+cycle_s6 = 4000 + cell2col({adt96_s6_vxxc.cycle});
 
 ADT_tp = cell2col({adt96_tp_vxxc.ADT});
 latitude_tp = cell2col({adt96_tp_vxxc.latitude});
@@ -87,16 +99,33 @@ latitude_j2 = cell2col({adt96_j2_vxxc.latitude});
 longitude_j2 = cell2col({adt96_j2_vxxc.longitude});
 time_j2 = datenum(1950,1,1) + cell2col({adt96_j2_vxxc.time});
 
-ADT = [ADT_tp;ADT_j1;ADT_j2];
-clear ADT_tp ADT_j1 ADT_j2;
-latitude = [latitude_tp;latitude_j1;latitude_j2];
-clear latitude_tp latitude_j1 latitude_j2;
-longitude = [longitude_tp;longitude_j1;longitude_j2];
-clear longitude_tp longitude_j1 longitude_j2;
-time = [time_tp;time_j1;time_j2];
-clear time_tp time_j1 time_j2;
+ADT_j3 = cell2col({adt96_j3_vxxc.ADT});
+latitude_j3 = cell2col({adt96_j3_vxxc.latitude});
+longitude_j3 = cell2col({adt96_j3_vxxc.longitude});
+time_j3 = datenum(1950,1,1) + cell2col({adt96_j3_vxxc.time});
 
-cycle = [cycle_tp ; cycle_j1 ; cycle_j2];
+ADT_s6 = cell2col({adt96_s6_vxxc.ADT});
+latitude_s6 = cell2col({adt96_s6_vxxc.latitude});
+longitude_s6 = cell2col({adt96_s6_vxxc.longitude});
+time_s6 = datenum(1950,1,1) + cell2col({adt96_s6_vxxc.time});
+
+% ADT = [ADT_tp;ADT_j1;ADT_j2];
+% latitude = [latitude_tp;latitude_j1;latitude_j2];
+% longitude = [longitude_tp;longitude_j1;longitude_j2];
+% time = [time_tp;time_j1;time_j2];
+% 
+% cycle = [cycle_tp ; cycle_j1 ; cycle_j2];
+% Update the concatenation lines to include _j3 and _s6:
+ADT = [ADT_tp; ADT_j1; ADT_j2; ADT_j3; ADT_s6];
+clear ADT_tp ADT_j1 ADT_j2 ADT_j3 ADT_s6;
+latitude = [latitude_tp; latitude_j1; latitude_j2; latitude_j3; latitude_s6];
+clear latitude_tp latitude_j1 latitude_j2 latitude_j3 latitude_s6;
+longitude = [longitude_tp; longitude_j1; longitude_j2; longitude_j3; longitude_s6];
+clear longitude_tp longitude_j1 longitude_j2 longitude_j3 longitude_s6;
+time = [time_tp; time_j1; time_j2; time_j3; time_s6];
+clear time_tp time_j1 time_j2 time_j3 time_s6;
+
+cycle = [cycle_tp; cycle_j1; cycle_j2; cycle_j3; cycle_s6];
 ncycle = unique(cycle(~isnan(cycle)));%
 
 for k = 1:length(ncycle)
@@ -110,7 +139,7 @@ for k = 1:length(ncycle)
 end
 
 clear cycle_*
-clear adt96_tp_vxxc adt96_j1_vxxc adt96_j2_vxxc
+clear adt96_tp_vxxc adt96_j1_vxxc adt96_j2_vxxc adt96_j3_vxxc adt96_s6_vxxc
 clear ADT cycle latitude longitude time
 
 ncycle_adt = ncycle;
@@ -734,19 +763,55 @@ TTsw = TTsw + Toffset1;
 Toffset2 =  -77488032 - mean(TTbox(talt>=734245.5 & talt<=735284));
 TTbox = TTbox + Toffset2;
 
-if 1
-    figure
-    subplot(2,1,1)
-    hold on
-    plot(talt,TTbox/10^6);
-    title('Agulhas boundary transport');
-    ylabel('Sv');
-    datetick('x','yy');
-    subplot(2,1,2)
-    hold on
-    plot(talt,TTsw/10^6);
-    title('Agulhas jet transport');
-    ylabel('Sv');
-    datetick('x','yy');
+% if 1
+%     figure
+%     subplot(2,1,1)
+%     hold on
+%     plot(talt,TTbox/10^6);
+%     title('Agulhas boundary transport');
+%     ylabel('Sv');
+%     datetick('x','yy');
+%     subplot(2,1,2)
+%     hold on
+%     plot(talt,TTsw/10^6);
+%     title('Agulhas jet transport');
+%     ylabel('Sv');
+%     datetick('x','yy');
+% end
+% 30-day half-width Gaussian smoothing (Beal & Elipot 2016, Methods)
+dt_grid = (min(talt):5:max(talt))';
+TTbox_smooth = NaN(size(dt_grid));
+TTsw_smooth  = NaN(size(dt_grid));
+hw = 30; % days
+
+for i = 1:length(dt_grid)
+    w = exp(-0.5 * ((talt - dt_grid(i)) / hw).^2);
+    q = ~isnan(TTbox) & abs(talt - dt_grid(i)) <= 3*hw;
+    if any(q)
+        TTbox_smooth(i) = sum(w(q) .* TTbox(q)) / sum(w(q));
+    end
+    q2 = ~isnan(TTsw) & abs(talt - dt_grid(i)) <= 3*hw;
+    if any(q2)
+        TTsw_smooth(i) = sum(w(q2) .* TTsw(q2)) / sum(w(q2));
+    end
 end
 
+figure('Color','w','Position',[100 100 950 550]);
+
+subplot(2,1,1); hold on; box on;
+plot(talt, TTbox/1e6, '.', 'Color', [0.75 0.75 0.75], 'MarkerSize', 5);
+plot(dt_grid, TTbox_smooth/1e6, 'k-', 'LineWidth', 1.5);
+xline(datenum(2015,12,31), '--r', '2016 Paper Cutoff', 'LabelVerticalAlignment','bottom');
+ylabel('T_{box} (Sv)');
+title('Agulhas Boundary-Layer Transport (T_{box})');
+xlim([datenum(1992,10,1) max(talt)+30]);
+datetick('x','yyyy','keeplimits');
+
+subplot(2,1,2); hold on; box on;
+plot(talt, TTsw/1e6, '.', 'Color', [0.75 0.75 0.75], 'MarkerSize', 5);
+plot(dt_grid, TTsw_smooth/1e6, 'b-', 'LineWidth', 1.5);
+xline(datenum(2015,12,31), '--r', '2016 Paper Cutoff', 'LabelVerticalAlignment','bottom');
+ylabel('T_{jet} (Sv)');
+title('Agulhas Jet Transport (T_{jet})');
+xlim([datenum(1992,10,1) max(talt)+30]);
+datetick('x','yyyy','keeplimits');
