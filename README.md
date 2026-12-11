@@ -14,6 +14,10 @@ Feel free to contribute to this depository, otherwise please email questions or 
 
 To extend the Agulhas Current Transport (ACT) time series beyond 2015 using Copernicus Marine Service (CMEMS) Reprocessed L3 multi-mission along-track data (`SEALEVEL_GLO_PHY_L3_MY_008_062`, Track 96):
 
+## Extending the Proxy Through 2026 (CMEMS Along-Track Data)
+
+To extend the Agulhas Current Transport (ACT) time series beyond 2015 using Copernicus Marine Service (CMEMS) Reprocessed L3 multi-mission along-track data (`SEALEVEL_GLO_PHY_L3_MY_008_062`, Track 96):
+
 1. **Download CMEMS along-track data** (`sla_unfiltered` and `mdt` within `26°E–30°E, 37°S–32°S`) for TOPEX/Poseidon (`tp`), Jason-1 (`j1`), Jason-2 (`j2`), Jason-3 (`j3`), and Sentinel-6A (`s6`) into `data/cmems_<mission>/`:
    ```bash
    python download_cmems_act.py
